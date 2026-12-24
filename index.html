@@ -5,6 +5,15 @@
 <title>Feliz Navidad, familia Guerrero</title>
 <meta name="claude:search" content="Tarjeta de Navidad animada en 3D de la familia Guerrero. Se toca un regalo para abrirlo y empieza una película corta con música: un tren que deletrea Feliz Navidad, renos y trineo frente a la luna, un pueblo nevado, un árbol que se arma solo y fuegos artificiales. Christmas card, Three.js animation.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Abre tu regalo: una tarjeta de Navidad animada con tren, renos y música.">
+<meta name="theme-color" content="#8f1022">
+<meta property="og:type" content="website">
+<meta property="og:title" content="¡Feliz Navidad! Un regalo de la familia Guerrero">
+<meta property="og:description" content="Ábrelo con sonido: tren, renos, fuegos artificiales y nuestras bendiciones.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Richardguerr/Tarjeta-Navidad/main/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230f6b46' d='M4 13h24v16H4z'/%3E%3Cpath fill='%23c8142b' d='M2 9h28v6H2z'/%3E%3Cpath fill='%23ffc04d' d='M13 9h6v20h-6zM16 9C4 9 8-1 16 7c8-8 12 2 0 2z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chango&family=Fredoka:wght@500&family=Grand+Hotel&display=swap" rel="stylesheet">
 <style>
@@ -25,11 +34,40 @@ button.quiet{background:none;color:#fff6e4;text-decoration:underline;padding:8px
 #bar button{background:#1a1238b0;color:#fff6e4;font-size:15px;min-height:44px;padding:8px 18px}
 #fail{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#8f1022}
 [hidden]{display:none!important}
+#load{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:22px;background:#8f1022;transition:opacity .7s;text-align:center;padding:24px;overflow:hidden}
+#load.off{opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+#load p{margin:0;font:400 clamp(32px,7vmin,48px)/1.1 'Grand Hotel',cursive}
+#track{position:relative;width:min(78vw,440px);height:96px;border-bottom:4px solid #fff6e4;background:repeating-linear-gradient(90deg,#5c0713 0 8px,#0000 8px 22px) 0 100%/100% 9px no-repeat}
+#track>div{position:absolute;inset:0;transform:translateX(calc((var(--p,.02) - 1)*(100% - 132px)));transition:transform .5s ease-out}
+#track svg{position:absolute;right:0;bottom:-2px;width:132px;height:92px;overflow:visible}
+#load .w{animation:spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+#load .s{animation:puff 1.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
+#load .s:nth-child(2){animation-delay:-.5s}#load .s:nth-child(3){animation-delay:-1s}
+#load i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff6e4;opacity:.7;animation:fall linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes puff{from{transform:scale(.3);opacity:.95}to{transform:translate(-46px,-34px) scale(1.5);opacity:0}}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(prefers-reduced-motion:reduce){#load .w,#load .s,#load i{animation:none}#load i{display:none}}
+#credit{position:fixed;left:18px;bottom:14px;min-height:44px;display:flex;align-items:center;color:#fff6e4;font-size:15px;text-underline-offset:3px;text-shadow:0 1px 6px #0a0420,0 0 2px #0a0420;opacity:0;visibility:hidden;transition:opacity .8s}
+#credit.on{opacity:1;visibility:visible}
+#credit:focus-visible{outline:3px solid #ffd36b;outline-offset:3px;border-radius:6px}
+@media(max-width:640px){#credit{left:0;right:0;justify-content:center;bottom:4px}#bar{bottom:50px;right:0;left:0;justify-content:center}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="c" aria-label="Tarjeta animada: Feliz Navidad les desea la familia Guerrero"></canvas>
+<section id="load" role="status">
+  <p>Preparando tu regalo</p>
+  <div id="track" role="progressbar" aria-label="Carga de la tarjeta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div>
+    <svg viewBox="0 0 132 92" aria-hidden="true">
+      <g fill="#fff6e4"><circle class="s" cx="103" cy="20" r="9"/><circle class="s" cx="103" cy="20" r="9"/><circle class="s" cx="103" cy="20" r="9"/></g>
+      <path d="M2 50h44v24H2z" fill="#1795a0"/><path d="M10 28h28v22H10z" fill="#fff6e4"/><path d="M21 28h6v22h-6zM10 36h28v6H10z" fill="#c8142b"/><path d="M24 28c-14-2-12-15 0-4 12-11 14 2 0 4z" fill="#ffc04d"/>
+      <path d="M46 68h12v4H46z" fill="#ffc04d"/><path d="M56 30h30v44H56z" fill="#0f6b46"/><path d="M52 24h38v8H52z" fill="#fff6e4"/><path d="M63 38h16v14H63z" fill="#ffd98a"/>
+      <path d="M86 46h32a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H86z" fill="#e23a4b"/><path d="M97 46V32h-4v-6h20v6h-4v14z" fill="#25222e"/><path d="M94 46h4v28h-4zM110 46h4v28h-4z" fill="#ffc04d"/><circle cx="126" cy="56" r="5" fill="#ffe9ae"/><path d="M120 74h12l-8-10z" fill="#ffc04d"/>
+      <g fill="none" stroke="#25222e" stroke-width="4"><g class="w"><circle cx="13" cy="80" r="8" fill="#ffc04d"/><path d="M13 72v16M5 80h16"/></g><g class="w"><circle cx="36" cy="80" r="8" fill="#ffc04d"/><path d="M36 72v16M28 80h16"/></g><g class="w"><circle cx="68" cy="78" r="10" fill="#ffc04d"/><path d="M68 68v20M58 78h20"/></g><g class="w"><circle cx="94" cy="80" r="8" fill="#ffc04d"/><path d="M94 72v16M86 80h16"/></g><g class="w"><circle cx="114" cy="80" r="8" fill="#ffc04d"/><path d="M114 72v16M106 80h16"/></g></g>
+    </svg></div></div>
+</section>
 <section id="intro">
   <h1>Un regalo de la familia Guerrero</h1>
   <div>
@@ -38,23 +76,28 @@ button.quiet{background:none;color:#fff6e4;text-decoration:underline;padding:8px
   </div>
 </section>
 <div id="bar"><button id="mute" aria-pressed="false">Silenciar</button><button id="again" hidden>Ver otra vez</button></div>
+<a id="credit" href="https://www.ricardoguerrero.website" target="_blank" rel="noopener">Desarrollado por Ricardo Guerrero</a>
 <section id="fail" hidden><h1>¡Feliz Navidad!</h1><p>Les desea la familia Guerrero.</p><p>Este dispositivo no pudo mostrar la animación 3D. Prueba con otro navegador.</p></section>
 
 <script type="module">
 let THREE, A;
 const $ = id => document.getElementById(id);
+for (let i = 0; i < 16; i++) { const f = document.createElement('i'); f.style.cssText = `left:${i * 6.4}%;animation-duration:${4 + i * 1.7 % 4}s;animation-delay:${-i * 1.3 % 7}s;scale:${.5 + i * .37 % .9}`; $('load').append(f); }
+/* progreso real: 10 descargas y luego 10 pasos de construcción; cada paso cede un cuadro para que el tren se mueva */
+let done = 0; const tick = v => { done++; const p = Math.min(1, done / 20); $('track').style.setProperty('--p', p); $('track').setAttribute('aria-valuenow', Math.round(p * 100)); return v; };
+const step = () => { tick(); return document.hidden ? null : new Promise(r => { const k = setTimeout(r, 200); requestAnimationFrame(() => setTimeout(() => { clearTimeout(k); r(); })); }); };
 try {
-  THREE = await import('three');
+  THREE = tick(await import('three'));
   const [ec, rp, bp, op, sp, re, rb, bu] = await Promise.all([
     'postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/UnrealBloomPass.js','postprocessing/OutputPass.js',
     'postprocessing/ShaderPass.js','environments/RoomEnvironment.js','geometries/RoundedBoxGeometry.js','utils/BufferGeometryUtils.js'
-  ].map(p => import('three/addons/' + p)));
+  ].map(p => import('three/addons/' + p).then(tick)));
   A = { ...ec, ...rp, ...bp, ...op, ...sp, ...re, ...rb, ...bu };
-  await Promise.race([Promise.all(['400 80px "Grand Hotel"', '400 80px Chango'].map(f => document.fonts.load(f, '¡Feliz Navidad!'))), new Promise(r => setTimeout(r, 4000))]);
-  main();
-} catch (e) { console.error(e); $('fail').hidden = false; $('intro').hidden = true; }
+  await Promise.race([Promise.all(['400 80px "Grand Hotel"', '400 80px Chango'].map(f => document.fonts.load(f, '¡Feliz Navidad!').catch(() => {}))), new Promise(r => setTimeout(r, 4000))]);
+  tick(); await main();
+} catch (e) { console.error(e); $('fail').hidden = false; $('intro').hidden = $('load').hidden = true; }
 
-function main() {
+async function main() {
 /* ───────── utilidades ───────── */
 const { Color, Vector3: V3, Group, Mesh, Matrix4, Object3D, InstancedMesh, MathUtils: MU } = THREE;
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, clamp = MU.clamp, lerp = MU.lerp;
@@ -255,6 +298,7 @@ const gift = new Group(), lid = new Group(); W0.add(gift);
 }
 const boxLight = glow(0xffdd90, 9, 0); boxLight.position.y = 3.4; W0.add(boxLight);
 
+await step();
 /* ───────── mundo 1: el valle del tren ───────── */
 const trk = x => 5 * sin(x * .045), trkD = x => .225 * cos(x * .045);
 const valley = x => -9 * Math.exp(-(((x + 60) / 14) ** 2));
@@ -291,6 +335,7 @@ const train = makeTrain(['@', '*', ...'FELIZ', '^', ...'NAVIDAD', '$']); W1.add(
 const xE = t => 22 - 7.5 * t;
 const smoke1 = puffs(W1, 46, .13, 5, 0xfff0ea);
 
+await step();
 /* ───────── mundo 2: el cielo ───────── */
 const moon = new Group(); W2.add(moon);
 {
@@ -316,10 +361,11 @@ MAT.s.side = THREE.DoubleSide;
 /* estela dorada */
 const trail = (() => { const n = 700, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = h1(i * 1.3); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, px: { value: 1 } },
-    vertexShader: 'uniform float t,px;varying float a;void main(){float l=fract(position.x+t*.42);vec3 p=vec3(-2.-l*19.,1.+(position.y-.5)*(.5+l*3.6)-l*l*3.,(position.z-.5)*(.7+l*3.6));a=(1.-l)*(.4+.6*sin(t*14.+position.y*80.));vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=px*(.05+.12*position.z)/-v.z;gl_Position=projectionMatrix*v;}',
+    vertexShader: 'uniform float t,px;varying float a;void main(){float l=fract(position.x+t*.42);vec3 p=vec3(-2.-l*19.,1.+(position.y-.5)*(.5+l*3.6)-l*l*3.,(position.z-.5)*(.7+l*3.6));vec4 v=modelViewMatrix*vec4(p,1.);a=(1.-l)*(.4+.6*sin(t*14.+position.y*80.))*smoothstep(4.,11.,-v.z);gl_PointSize=px*(.05+.12*position.z)/-v.z;gl_Position=projectionMatrix*v;}',
     fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.72,.28)*3.*max(a,0.)*smoothstep(.5,.0,d),1.);}' })); m.frustumCulled = false; return m; })();
 team.sleigh.add(trail);
 
+await step();
 /* ───────── mundo 3: el pueblo y el árbol ───────── */
 const LAKE = [0, 26], land3 = (x, z) => { const r = Math.hypot(x, z), l = Math.hypot(x, z - 26); return (noise(x * .09, z * .09) * 9 + 2) * ss(29, 62, r) * (z > 20 ? .35 : 1) + noise(x * .3, z * .3) * .25 * ss(15, 18, r) - .9 * (1 - ss(6.2, 8.2, l)); };
 const R3 = 12.4, bulbCols = [0xff3040, 0xffc02e, 0x35e08a, 0x46a8ff, 0xff7fd0].map(c => new Color(c));
@@ -370,7 +416,7 @@ const N_B = 330, bulbs = Array.from({ length: N_B }, (_, i) => { const u = i / N
 const bulbM = new InstancedMesh(sph(.115, 8), new THREE.MeshBasicMaterial(), N_B); bulbM.frustumCulled = false; tree.add(bulbM); bulbs.forEach((b, i) => { bulbM.setMatrixAt(i, new Matrix4().makeTranslation(...b)); bulbM.setColorAt(i, bulbCols[i % 5]); });
 const ribbon = new Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 150 }, (_, i) => { const u = i / 149, y = 1.7 + u * 12.2, a = -2 * PI * 5 * u ** .8 + 1, r = tierR(y) + .1; return new V3(cos(a) * r, y, sin(a) * r); })), 700, .1, 8), new THREE.MeshStandardMaterial({ color: GOLD, roughness: .25, metalness: .8, envMapIntensity: 2.4, emissive: 0x6a3500 })); tree.add(ribbon);
 const under = Array.from({ length: 15 }, (_, i) => { const a = i / 15 * PI * 2, s = .9 + h1(i) * .8, g = build(giftParts(s, s * (.6 + h1(i + 3) * .7), [RED, TEAL, CREAM, 0xe8a02c, 0xd6536a][i % 5], [CREAM, GOLD, RED, WINE, CREAM][i % 5])); g.position.set(cos(a) * (6.2 + h1(i + 5) * 2), .05, sin(a) * (6.2 + h1(i + 5) * 2)); g.rotation.y = i; tree.add(g); return g; });
-const star = new Group(), STAR = new V3(0, 16.7, 0); {
+const star = new Group(), STAR = new V3(0, 16, 0); {
   const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 + PI / 2, r = i % 2 ? .52 : 1.2; s[i ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r); } s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: .16, bevelEnabled: true, bevelSize: .1, bevelThickness: .2, bevelSegments: 2 }); g.translate(0, 0, -.08);
   star.add(new Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffc63d, emissive: 0xffa21f, emissiveIntensity: 1.5, metalness: .4, roughness: .3 }))); star.halo = glow(0xffc46a, 9, .8); star.add(star.halo); W3.add(star);
@@ -394,15 +440,16 @@ const fw = (() => { const g = new THREE.BufferGeometry(), p = new Float32Array(N
 const fwCols = [0xff3b4e, 0xffc23c, 0x44e39a, 0x57b6ff, 0xff77cf, 0xfff0c0].map(c => new Color(c));
 const setFw = (j, x, y, z, t0, size, ci) => { fw.material.uniforms.o.value[j].set(x, y, z, t0); const c = fwCols[ci % 6]; fw.material.uniforms.c.value[j].set(c.r, c.g, c.b, size); };
 
+await step();
 /* ───────── saludo final ───────── */
 const greet = [true, false].map(wide => {
   const W = wide ? 1800 : 1100, H = wide ? 850 : 1250, lines = wide ? [['¡Feliz Navidad!', 340, 290], ['les desea la', 150, 505], ['familia Guerrero', 300, 745]] : [['¡Feliz', 370, 290], ['Navidad!', 370, 590], ['les desea la', 160, 780], ['familia Guerrero', 260, 1010]], split = wide ? 398 : 655;
-  const put = x => { x.textAlign = 'center'; for (const [s, z, y] of lines) { x.font = `400 ${z}px "Grand Hotel",cursive`; const w = x.measureText(s).width, k = Math.min(1, (W - 90) / w); x.save(); x.translate(W / 2, y); x.scale(k, k); x.fillText(s, 0, 0); x.restore(); } };
-  let data; const tex = canvasTex(W, H, x => { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#f00'; put(x); data = x.getImageData(0, 0, W, H).data; x.globalCompositeOperation = 'lighter'; x.filter = 'blur(26px)'; x.fillStyle = '#0f0'; put(x); put(x); x.filter = 'none'; });
+  const put = x => { x.textAlign = 'center'; for (const [s, z, y] of lines) { x.font = `400 ${z}px "Grand Hotel",cursive`; const w = x.measureText(s).width, k = Math.min(1, (W - 90) / w); x.save(); x.translate(W / 2 + (wide && z === 150 ? 70 : 0), y); x.scale(k, k); x.fillText(s, 0, 0); x.restore(); } };
+  let data; const tex = canvasTex(W, H, x => { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#f00'; put(x); data = x.getImageData(0, 0, W, H).data; x.globalCompositeOperation = 'lighter'; x.save(); x.shadowColor = x.fillStyle = '#0f0'; x.shadowBlur = 80; x.shadowOffsetY = 4000; x.translate(0, -4000); put(x); put(x); put(x); x.restore(); });
   const pts = [], r = rng(5); for (let i = 0; i < 400000 && pts.length < 4200; i++) { const x = r() * W | 0, y = r() * H | 0; if (data[(y * W + x) * 4] > 128) pts.push([x / W - .5, (.5 - y / H) * H / W, y > split ? 1 : 0]); }
   const U = { map: { value: tex }, t: { value: 0 }, A: { value: T_STAR + 1.3 }, B: { value: T_FAM + .5 }, sp: { value: 1 - split / H } };
   const plane = new Mesh(new THREE.PlaneGeometry(1, H / W), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: U, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec2 u;uniform sampler2D map;uniform float t,A,B,sp;void main(){vec4 m=texture2D(map,u);float s=t-(u.y>sp?A:B);float r=smoothstep(0.,.35,s*.9-u.x);float sh=exp(-pow((fract(t*.16)*3.-u.x-u.y*.3)*9.,2.));vec3 c=mix(vec3(1.,.74,.3),vec3(1.,.95,.8),m.r*m.r*smoothstep(.75,1.,m.g))*(1.16+sh*1.2);gl_FragColor=vec4(mix(vec3(.035,.008,.07),c,smoothstep(.35,.65,m.r)),max(m.r,smoothstep(0.,.5,m.g)*.88)*r);}' })); plane.renderOrder = 20;
+    fragmentShader: 'varying vec2 u;uniform sampler2D map;uniform float t,A,B,sp;void main(){vec4 m=texture2D(map,u);float s=t-(u.y>sp?A:B);float r=smoothstep(0.,.35,s*.9-u.x);float z=(fract(t*.16)*3.-u.x-u.y*.3)*9.,sh=exp(-z*z);vec3 c=mix(vec3(1.,.6,.12),vec3(1.,.84,.42),m.r*m.r*smoothstep(.75,1.,m.g))*(1.16+sh*1.2);gl_FragColor=vec4(mix(vec3(.035,.008,.07),c,smoothstep(.35,.65,m.r)),max(m.r,smoothstep(0.,.5,m.g)*.88)*r);}' })); plane.renderOrder = 20;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.flatMap(p => [p[0], p[1], 0])), 3)); g.setAttribute('q', new THREE.BufferAttribute(new Float32Array(pts.flatMap(p => [p[2], r(), r(), r()])), 4));
   const pu = { t: U.t, A: { value: T_STAR + .25 }, B: { value: T_FAM - .5 }, px: { value: 1 }, st: { value: new V3() } };
   const dots = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: pu,
@@ -414,25 +461,42 @@ const greet = [true, false].map(wide => {
 /* ───────── postproceso y transiciones ───────── */
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
 const composer = new A.EffectComposer(renderer, rt); composer.addPass(new A.RenderPass(scene, camera));
-const bloom = new A.UnrealBloomPass(new THREE.Vector2(256, 256), .55, .55, 1); composer.addPass(bloom); composer.addPass(new A.OutputPass());
-const fx = new A.ShaderPass({ uniforms: { tDiffuse: { value: null }, m: { value: 0 }, p: { value: 0 }, asp: { value: 1 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+const bloom = new A.UnrealBloomPass(new THREE.Vector2(256, 256), .55, .55, 1); /* campana de Gauss completa: la original se corta y deja halos cuadrados */
+bloom.separableBlurMaterials.forEach(m => { const n = m.uniforms.gaussianCoefficients.value.length, g = Array.from({ length: n }, (_, i) => Math.exp(-.5 * (i / (n / 2.7)) ** 2)), k = 2 * g.reduce((a, b) => a + b) - 1; m.uniforms.gaussianCoefficients.value = g.map(v => v / k); });
+composer.addPass(bloom); composer.addPass(new A.OutputPass());
+const fx = new A.ShaderPass({ uniforms: { tDiffuse: { value: null }, cap: { value: null }, cr: { value: new THREE.Vector4(.5, .5, 1, 1) }, ca: { value: 0 }, m: { value: 0 }, p: { value: 0 }, asp: { value: 1 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
   /* p va de 0 a 2: 0→1 cubre la pantalla, 1→2 la descubre */
-  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float m,p,asp,t;
+  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse,cap;uniform vec4 cr;uniform float ca,m,p,asp,t;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.5+n(p*2.1+3.)*.27+n(p*4.3+7.)*.15+n(p*8.7)*.08;}
 void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 q=(u-.5)*vec2(asp,1.)/max(min(asp,1.),.6);float R=length(vec2(asp,1.))*.5/max(min(asp,1.),.6);c*=1.-.32*smoothstep(.45,1.15,length(u-.5)*1.5);
 if(p>0.&&p<2.){float k=p<1.?p:2.-p;
  if(m<.5){c=mix(c,vec3(1.,.95,.82),smoothstep(0.,1.,k*1.5-length(q)/R*.5));}
  else if(m<1.5){vec2 w=q*2.4+vec2(p*1.6,-p*.8);float f=fb(w+fb(w*1.3+t*.3)*1.2);float a=smoothstep(.0,.16,k*1.35-.2-f+.12*(1.-length(q)/R));float s=fb(w*1.7+5.+f);c=mix(c,mix(vec3(.93,.66,.7),vec3(1.,.96,.92),smoothstep(.25,.62,s)),a);}
  else if(m<2.5){float d=(q.x+q.y*.7)/(R*1.25)*.5+.5;float i=floor(d*9.);float e=fract(d*9.);float s=clamp(p<1.?p*1.9-i*.1:(p-1.)*1.9-i*.1,0.,1.);s=s*s*(3.-2.*s);float a=p<1.?step(e,s):step(s,e);vec3 z=mod(i,2.)<.5?vec3(.78,.07,.16):vec3(1.,.95,.87);z*=.86+.2*sin(e*3.1416);c=mix(c,z,k>=.999?1.:a);}
- else {float an=atan(q.y,q.x)+1.5708+(1.-k)*-1.8;float a5=mod(an+.6283,1.2566)-.6283;float r=length(q);float sd=r*cos(a5)*1.0+r*abs(sin(a5))*1.38;float o=(1.-k);o=o*o*R*2.6;float g=smoothstep(o-.004,o+.004,sd);float gg=smoothstep(o+.045,o+.052,sd);c=mix(c,mix(vec3(1.,.78,.32),vec3(.04,.32,.24)*(1.+.35*step(.93,n(q*34.))),gg),g);}
-}gl_FragColor=vec4(c+(h(u*917.+fract(t))-.5)*.014,1.);}` }); composer.addPass(fx);
+ else {float an=atan(q.y,q.x)+1.5708+(1.-k)*-1.8;float a5=mod(an+.6283,1.2566)-.6283;float r=length(q);float sd=r*cos(a5)*1.0+r*abs(sin(a5))*1.38;float o=(1.-k);o=o*o*R*2.6-.06;float g=smoothstep(o-.004,o+.004,sd);float gg=smoothstep(o+.045,o+.052,sd);c=mix(c,mix(vec3(1.,.78,.32),vec3(.04,.32,.24)*(1.+.35*step(.93,n(q*34.))),gg),g);}
+}if(ca>0.){vec2 e=(u-cr.xy)/cr.zw+.5;if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){vec4 x=texture2D(cap,e);float w=smoothstep(0.,.3,ca*1.3-e.x);c=mix(c,vec3(.2,.02,.08),smoothstep(0.,.6,x.g)*.72*w);c=mix(c,vec3(1.,.95,.83),smoothstep(.3,.7,x.r)*w);}}gl_FragColor=vec4(c+(h(u*917.+fract(t))-.5)*.014,1.);}` }); composer.addPass(fx);
+/* bendiciones: [entra, sale, líneas] */
+const caption = (lines, small) => { const t = canvasTex(1400, 520, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 1400, 520); x.textAlign = 'center';
+  const put = () => lines.forEach((s, i) => { x.font = `400 ${small ? 96 : 176}px "Grand Hotel",cursive`; const k = Math.min(1, 1180 / x.measureText(s).width); x.save(); x.translate(700, small ? 220 + i * 120 : 225 + i * 180); x.scale(k, k); x.fillText(s, 0, 0); x.restore(); });
+  /* halo con sombra desplazada: funciona también en Safari, que no admite ctx.filter */
+  x.save(); x.shadowColor = '#0f0'; x.shadowBlur = 60; x.shadowOffsetY = 2000; x.translate(0, -2000); x.fillStyle = '#0f0'; put(); put(); put(); x.restore();
+  x.globalCompositeOperation = 'lighter'; x.fillStyle = '#f00'; put(); }); return t; };
+const BLESS = [
+  [-.75, 3, ['Que la paz de la Navidad', 'llegue a tu hogar']],
+  [T_SKY - .9, T_SKY + 3.4, ['Que Dios bendiga', 'cada uno de tus caminos']],
+  [T_VIL - .8, T_VIL + 3.2, ['Que nunca falten', 'el amor y la salud']],
+  [T_TREE - .8, T_TREE + 3.2, ['Que la esperanza crezca', 'en cada familia']],
+  [T_TREE + 8, T_TREE + 12, ['Y que el 2027 llegue', 'lleno de bendiciones'], .22],
+].map(([a, b, l, x = .5]) => ({ a, b, x, tex: caption(l) }));
+const CREDIT = { a: T_FAM + 5, b: 1e9, x: .16, tex: caption(['Desarrollado por Ricardo Guerrero', 'www.ricardoguerrero.website'], true), small: true };
+const HOLD = .4; /* la transición queda cerrada un instante para leer el mensaje */
 /* [momento, tipo, duración de media transición] */
 const TRANS = [[0, 0, .6], [T_SKY, 1, 1], [T_VIL, 2, .8], [T_TREE, 3, .75]];
 
 /* ───────── cámara: curvas de Hermite por escena ───────── */
 const keys = {
   1: [[0, [-10, 1.7, 5.2], [11, 2.5, 2]], [2.5, [-13, 2.3, 4.6], [3, 2, .6]], [4.4, t => [-8, 2.9, trk(-8) + 10.5], [-6.5, 2.0, trk(-6.5)]], [10, [-19, 2.6, trk(-19) + 9.5], [-20, 2.0, trk(-20)]], [12.4, [-38, 9, 40], [-60, -2, 0]], [14.6, [-88, 7, 24], [-80, 0, 0]], [T_SKY + 1, t => [xE(t) - 6, 4.6, trk(xE(t)) + 7], t => [xE(t) + 2, 3, trk(xE(t))]]],
-  2: [[T_SKY - 1, [-4, 0, 50], [0, 5, 0]], [T_SKY + 3.6, [3, 3, 33], [0, 3.4, 0]], [T_SKY + 6.4, [18, 3, 8.5], [8, 2, 0]], [T_SKY + 9, [8, 4.4, 9], [2, 1.8, 0]], [T_SKY + 11.4, [-1, 4.1, 8.5], [-5, 2, 0]], [T_SKY + 13.6, [-11, 5.5, 12], [-10, -1, 0]], [T_VIL + .6, [-13, -5, 15], [-13, -13, 2]]],
+  2: [[T_SKY - 1, [-4, 0, 50], [0, 5, 0]], [T_SKY + 3.6, [3, 3, 33], [0, 3.4, 0]], [T_SKY + 6.4, [18, 3, 8.5], [8, 2, 0]], [T_SKY + 9, [8, 4.4, 9], [2, 1.8, 0]], [T_SKY + 11.4, [-1, 4.1, 8.5], [-5, 2, 0]], [T_SKY + 13.6, [-11, 5.5, 12], [-10, -1, 0]], [T_VIL + .6, [-14, 3.5, 16], [-12, -3.5, 0]]],
   3: [[T_VIL - .6, [26, 24, 50], [0, 2, 6]], [T_VIL + 3.1, [7, 2.6, 37.5], [0, .9, 25]], [T_VIL + 5, [7, 2.5, 35.5], [2, 1.4, 25]], [T_VIL + 7.2, [11.5, 2.6, 27.5], [8.8, 1.9, 17.8]], [T_VIL + 9.2, [9.5, 3.4, 27], [7, 2.4, 15]], [T_TREE + .1, [2, 5.2, 21], [0, 2.4, 0]]],
   4: [[T_TREE - .1, [6, 6, 25], [0, 3.6, 0]], [T_TREE + 3.8, [-9, 7, 26], [0, 6.8, 0]], [T_TREE + 7.4, [-14, 10, 23], [0, 7.6, 0]], [T_TREE + 11, [11, 13, 21], [0, 10.5, 0]], [T_STAR - .5, [5, 17, 14], [0, 15.4, 0]], [T_STAR + .7, [1, 16.5, 17], [0, 15, 0]], [T_FAM, [-3, 8.5, 39], [0, 8.2, 0]], [T_FAM + 9, [3, 7.5, 41], [0, 8.2, 0]], [T_END + 9, [-3, 8, 41], [0, 8.2, 0]]],
 };
@@ -461,7 +525,7 @@ function enter(w) {
 const focus = (x, y, z) => { sun.target.position.set(x, y, z); const s = LOOK[world].sun[2]; sun.position.set(x + s[0], y + s[1], z + s[2]); };
 
 /* ───────── un cuadro = función pura del tiempo ───────── */
-let wide = true, portrait = 0, W = 1, H = 1;
+let wide = true, portrait = 0, W = 1, H = 1, PR = 1;
 function frame(T, idle) {
   const w = T < 0 ? 0 : T < T_SKY ? 1 : T < T_VIL ? 2 : 3; enter(w);
   const clock = T + (T <= OPEN ? idle : 0); let shiftX = 0, shiftY = 0; camera.up.set(0, 1, 0);
@@ -489,14 +553,14 @@ function frame(T, idle) {
   if (w === 3) {
     const K = T < T_TREE ? keys[3] : keys[4]; camAt(K, T, 1, camP); camAt(K, T, 2, camL);
     if (T > T_END + 9) { camP.set(-3 * cos((T - T_END - 9) * .15), 8, 41); }
-    if (T >= T_TREE) { const k = 1 + portrait * .4; camP.x *= 1 + portrait * .1; camP.z *= lerp(k, 1 + portrait * .32, fin); }
+    if (T >= T_TREE) { const k = 1 + portrait * .4; camP.x *= 1 + portrait * .1; camP.z *= lerp(k, 1 + portrait * .32, fin); if (wide) { const q = 1 + .22 * (1 - ss(T_TREE + 7, T_TREE + 11, T)); camP.x *= q; camP.z *= q; } }
     camP.y = Math.max(camP.y, land3(camP.x, camP.z) + 1.4);
     const a0 = T * .42 + 1.2; train3.place(T * .42 * R3, T, o => { const a = a0 - o / R3; return { pos: new V3(cos(a) * R3, .12, sin(a) * R3), yaw: Math.atan2(cos(a), sin(a)) }; });
     smoke3(T, T_VIL - 5, tb => { const a = tb * .42 + 1.2 + .09; return { x: cos(a) * R3, y: 3.2, z: sin(a) * R3 }; }, .5);
     const beat = T / BAR * 4 * PI; fam.forEach((f, i) => { const s = i % 2 ? -1 : 1; f.body.rotation.z = sin(beat / 2 + i * .4) * .13 * s; f.body.position.y = Math.abs(sin(beat / 2 + i * .4)) * .38; const q = 1 + sin(beat + i) * .035; f.body.scale.set(1 / q, q, 1 / q); f.rotation.y = -.25 + sin(beat / 4) * .4 * s; f.arms[0].rotation.z = -.35 + sin(beat / 2) * .6; f.arms[1].rotation.z = .35 + sin(beat / 2 + 1) * .6; });
     guests.forEach((g, i) => { g.rest(T + i * 1.7); });
     pengs.forEach((g, i) => { const d = i % 2 ? -1 : 1, r = 2 + i * 1.02, a = d * T * (1.35 - i * .14) + i * 1.9; g.position.set(LAKE[0] + cos(a) * r, -.3 + (i === 2 ? Math.max(0, sin(T * 2.4)) * 1.3 : 0), LAKE[1] + sin(a) * r); g.rotation.set(0, -a + (d > 0 ? 0 : PI) + (i === 2 && sin(T * 2.4) > 0 ? ((T * 2.4 / PI) % 1) * PI * 2 : 0) + (i === 0 ? T * 7 * ss(T_VIL + 3, T_VIL + 4, T) : 0), sin(T * 5 + i) * .1 + .16 * d, 'YXZ'); });
-    chutes.forEach((c, i) => { const a = T - T_VIL + 2.4 - i * .5, x = (h1(i + 60) - .5) * 26, z = 9 + h1(i + 80) * 15, y = 19 - a * 2.1, gy = land3(x, z); c.visible = T < T_TREE && y > gy - 1; c.position.set(x + sin(a + i) * .8, Math.max(y, gy), z); c.rotation.set(sin(a * 2 + i) * .14, a * .4, sin(a * 2.3 + i) * .16); c.scale.setScalar(.95 * (y > gy ? 1 : 1 - ss(0, 1, gy - y))); });
+    chutes.forEach((c, i) => { const a = T - T_VIL + 2.4 - i * .5, x = (h1(i + 60) - .5) * 26 - (i === 6 ? 5 : 0), z = 9 + h1(i + 80) * 15, y = 19 - a * 2.1, gy = land3(x, z); c.visible = T < T_TREE && y > gy - 1; c.position.set(x + sin(a + i) * .8, Math.max(y, gy), z); c.rotation.set(sin(a * 2 + i) * .14, a * .4, sin(a * 2.3 + i) * .16); c.scale.setScalar(.95 * (y > gy ? 1 : 1 - ss(0, 1, gy - y))); });
     /* árbol: brota, se viste, se enciende */
     const g = T - T_TREE; tree.visible = true; const pot = 1; trunk.scale.setScalar(pot);
     tierM.forEach((m, i) => { const seed = i < 3 ? .2 : 0, u = elastic((g - .5 - i * .42) / 1.5), s = Math.max(.0001, lerp(seed, 1, u)); m.scale.set(s, s, s); m.position.y = lerp(1.7 + i * .32, TIERS[i].y, clamp(u, 0, 1.2)); m.rotation.y = (1 - u) * 1.6 + sin(T * 1.3 + i) * .015; m.visible = s > .001; });
@@ -504,11 +568,11 @@ function frame(T, idle) {
     baubles.forEach((b, i) => { const u = outCubic((g - 5 - b.d) / 1.5), a = (1 - u) * 5, R = 1 + (1 - u) * 3.2; dummy.position.set((b.x * cos(a) - b.z * sin(a)) * R, b.y + (1 - u) * 6 * sin(i), (b.x * sin(a) + b.z * cos(a)) * R); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(b.s * ss(0, .2, u)); dummy.updateMatrix(); bauM.setMatrixAt(i, dummy.matrix); }); bauM.instanceMatrix.needsUpdate = true;
     const on = ss(8.2, 11.6, g) * N_B, full = ss(T_STAR, T_STAR + .3, T); bulbM.visible = g > 7.6; for (let i = 0; i < N_B; i++) { const b = i < on ? 1.6 + 1.6 * Math.max(0, sin(T * 5 + i * 1.257)) ** 2 + full * .7 + 5 * ss(26, 0, on - i) * (1 - full) : .12; bulbM.setColorAt(i, tmpC.copy(bulbCols[i % 5]).multiplyScalar(b)); } bulbM.instanceColor.needsUpdate = true;
     under.forEach((m, i) => { const u = (g - 6 - i * .14) / .9; m.visible = u > 0; m.scale.setScalar(Math.max(.001, elastic(u))); });
-    const f = clamp((T - T_STAR + 2.6) / 2.6, 0, 1), e = 1 - (1 - f) ** 2; star.visible = f > 0; const sa = (1 - e) * 8; star.position.set(sin(sa) * (1 - e) * 17, lerp(3, STAR.y, e), cos(sa) * (1 - e) * 17); star.rotation.y = (1 - e) * 14 + sin(T * 1.2) * .4 * f; star.scale.setScalar(.6 + .4 * e + .7 * Math.exp(-Math.max(0, T - T_STAR) * 4) * full);
+    const f = clamp((T - T_STAR + 2.6) / 2.6, 0, 1), e = 1 - (1 - f) ** 2; star.visible = f > 0; const sa = (1 - e) * 8; star.position.set(sin(sa) * (1 - e) * 17, lerp(3, STAR.y, e) + 16 * e * e * (1 - e), cos(sa) * (1 - e) * 17); star.rotation.y = (1 - e) * 14 + sin(T * 1.2) * .4 * f; star.scale.setScalar(.6 + .4 * e + .7 * Math.exp(-Math.max(0, T - T_STAR) * 4) * full);
     star.halo.scale.setScalar(5 + 13 * Math.exp(-Math.max(0, T - T_STAR) * 2.2) * full + sin(T * 5) * .5 + full * 1.5); starLight.position.copy(star.position); starLight.position.z += 4; starLight.intensity = f * 40 + full * 45;
     /* el trineo rodea el árbol */
     const ta = T < T_TREE ? T - T_VIL : g, far = T < T_TREE; team.scale.setScalar(far ? 1 : .62); const tr = far ? 26 : 13.5, ty = far ? 17 : lerp(5, 17, ss(0, 11, g)) + fin * 3.5;
-    team.place(T, (off, z) => { const sc = far ? 1 : .62, a = ta * (far ? .5 : .85) + (far ? .4 : 2.6) - off * sc / tr, r = tr + z * sc; return { pos: new V3(cos(a) * r, ty + sin(a * 2 + T) * .8 - off * .05, sin(a) * r).divideScalar(sc), yaw: Math.atan2(-cos(a), -sin(a)), pitch: .06 }; });
+    team.place(T, (off, z) => { const sc = far ? 1 : .62, a = ta * (far ? .5 : .72) + (far ? .4 : 2.6) - off * sc / tr, r = tr + z * sc; return { pos: new V3(cos(a) * r, ty + sin(a * 2 + T) * .8 - off * .05, sin(a) * r).divideScalar(sc), yaw: Math.atan2(-cos(a), -sin(a)), pitch: .06 }; });
     focus(lerp(0, camL.x, T < T_TREE ? .6 : 0), 3, T < T_TREE ? camL.z : 3);
     if (wide) shiftX = fin * .235; else shiftY = -fin * .235;
   }
@@ -516,9 +580,11 @@ function frame(T, idle) {
   for (let j = 3; j < 18; j++) { const st = .52, F0 = T_STAR + .1, k = Math.floor((T + 1 - F0) / st), n = k - ((((k - (j - 3)) % 15) + 15) % 15); if (w !== 3 || n < 0 || T < F0 - 1) setFw(j, 0, 0, 0, 1e6, 1, 0); else setFw(j, (h1(n + 1) - .5) * (wide ? 78 : 44), 17 + h1(n + 2) * 19, -16 - h1(n + 3) * 14, F0 + n * st, 7 + h1(n + 4) * 6, n); }
   camera.position.copy(camP); if (w && T < T_STAR) { camera.position.y += sin(T * 1.7) * .05; } camera.lookAt(camL); if (w === 2) camera.rotateZ(sin((T - T_SKY) * .5) * .06);
   if (shiftX || shiftY) camera.setViewOffset(W, H, shiftX * W, shiftY * H, W, H); else if (camera.view?.enabled) camera.clearViewOffset(); camera.updateMatrixWorld(true);
-  for (const q of greet) { q.G.visible = w === 3 && T > T_STAR && q.wide === wide; if (!q.G.visible) continue; const e = camera.projectionMatrix.elements, D = 10, asp = W / H, cx = wide ? .36 : 0, cy = wide ? .2 : .38, wn = wide ? Math.min(1.16, 1.5 / (q.ratio * asp)) : Math.min(1.8, 1.22 / (q.ratio * asp)); q.G.position.set((cx + e[8]) / e[0] * D, (cy + e[9]) / e[5] * D, -D); q.G.scale.setScalar(wn / e[0] * D); q.G.rotation.y = 0; q.U.t.value = T; camera.updateMatrixWorld(true); v1.copy(STAR).project(camera); v2.set((v1.x + e[8]) / e[0] * D, (v1.y + e[9]) / e[5] * D, -D).sub(q.G.position).divideScalar(q.G.scale.x); q.pu.st.value.copy(v2); q.pu.px.value = Math.max(2, W * wn / 2 * .0095); }
-  sky.position.copy(camera.position); skyU.t.value = clock; const px = H * camera.projectionMatrix.elements[5]; snow.material.uniforms.t.value = clock + 100; snow.material.uniforms.px.value = px; snow.material.uniforms.cam.value.copy(camera.position); trail.material.uniforms.t.value = T; trail.material.uniforms.px.value = px; fw.material.uniforms.t.value = T; fw.material.uniforms.px.value = px;
-  let m = 0, p = 0; for (const [t, k, d] of TRANS) if (Math.abs(T - t) < d) { m = k; p = 1 + (T - t) / d; } fx.uniforms.m.value = m; fx.uniforms.p.value = p; fx.uniforms.t.value = clock % 100;
+  for (const q of greet) { q.G.visible = w === 3 && T > T_STAR && q.wide === wide; if (!q.G.visible) continue; const e = camera.projectionMatrix.elements, D = 10, asp = W / H, cx = wide ? .36 : 0, cy = wide ? .2 : .38, wn = wide ? Math.min(1.16, 1.5 / (q.ratio * asp)) : Math.min(1.8, 1.22 / (q.ratio * asp)); q.G.position.set((cx + e[8]) / e[0] * D, (cy + e[9]) / e[5] * D, -D); q.G.scale.setScalar(wn / e[0] * D); q.G.rotation.y = 0; q.U.t.value = T; camera.updateMatrixWorld(true); v1.copy(STAR).project(camera); v2.set((v1.x + e[8]) / e[0] * D, (v1.y + e[9]) / e[5] * D, -D).sub(q.G.position).divideScalar(q.G.scale.x); q.pu.st.value.copy(v2); q.pu.px.value = Math.max(2, W * PR * wn / 2 * .0095); }
+  sky.position.copy(camera.position); skyU.t.value = clock; const px = H * PR * camera.projectionMatrix.elements[5]; snow.material.uniforms.t.value = clock + 100; snow.material.uniforms.px.value = px; snow.material.uniforms.cam.value.copy(camera.position); trail.material.uniforms.t.value = T; trail.material.uniforms.px.value = px; fw.material.uniforms.t.value = T; fw.material.uniforms.px.value = px;
+  let m = 0, p = 0; for (const [t, k, d] of TRANS) { const x = T - t, y = Math.sign(x) * Math.max(0, Math.abs(x) - (t ? HOLD : .15)); if (Math.abs(y) < d) { m = k; p = 1 + y / d; } } fx.uniforms.m.value = m; fx.uniforms.p.value = p; fx.uniforms.t.value = clock % 100;
+  let cp = BLESS.find(b => T > b.a && T < b.b); if (!cp && manual && T > CREDIT.a) cp = CREDIT; const cu = fx.uniforms; cu.ca.value = 0;
+  if (cp) { const a = W / H, cw = cp.small ? (wide ? .34 : .72) : Math.min(.96, .84 / a), ch = cw * a * 520 / 1400; cu.cap.value = cp.tex; cu.cr.value.set(wide ? cp.x : .5, cp.small ? ch * .42 : wide ? .8 : .78, cw, ch); cu.ca.value = ss(cp.a, cp.a + .8, T) * (1 - ss(cp.b - .7, cp.b, T)); }
   composer.render();
 }
 
@@ -527,13 +593,16 @@ const N = { D: 62, E: 64, F: 66, G: 67, A: 69, B: 71, c: 72, d: 74, e: 76 };
 const verse = ['D1B1A1G1', 'D3D.5D.5', 'D1B1A1G1', 'E4', 'E1c1B1A1', 'F4', 'd1d1c1A1', 'B4', 'D1B1A1G1', 'D4', 'D1B1A1G1', 'E3E1', 'E1c1B1A1', 'd1d1d1d1', 'e1d1c1A1', 'G2d2'], ch = ['B1B1B2', 'B1B1B2', 'B1d1G1.5A.5', 'B4', 'c1c1c1.5c.5', 'c1B1B1B.5B.5'], chorus = [...ch, 'B1A1A1B1', 'A2d2', ...ch, 'd1d1c1A1', 'G4'];
 const CH = { G: [43, 59, 62, 67], C: [48, 60, 64, 67], D: [50, 57, 62, 66], A: [45, 61, 64, 67] };
 const song = [[2, verse, 'GGGCCDDGGGGCCDDG', 0], [18, chorus, 'GGGGCGADGGGGCGDG', 0], [34, chorus.slice(8), 'GGGGCGDG', 12]];
+const chordAt = b => song.flatMap(([b0, , c]) => b >= b0 && b < b0 + c.length ? [c[b - b0]] : [])[0], ROOT = { G: 67, C: 72, D: 62, A: 69 };
 function score(ac, out, t0, from) {
-  const at = t => t0 + t - from, ok = t => t >= from - .01, r = rng(9);
+  const at = t => t0 + t - from, ok = t => t >= from - .01, r = rng(9), Q = []; /* Q: cola de notas; se crean poco antes de sonar */
   const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
   const ir = ac.createBuffer(2, ac.sampleRate * 2, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (r() * 2 - 1) * (1 - i / d.length) ** 3.2; }
   const rev = ac.createConvolver(); rev.buffer = ir; const wet = ac.createGain(); wet.gain.value = .3; const bus = ac.createGain(); bus.connect(out); bus.connect(rev); rev.connect(wet); wet.connect(out);
-  const tone = (t, m, d, g, type = 'sine', k = 1, atk = .004) => { if (!ok(t) || 440 * 2 ** ((m - 69) / 12) * k > 18000) return; const o = ac.createOscillator(), v = ac.createGain(), s = at(t); o.type = type; o.frequency.value = 440 * 2 ** ((m - 69) / 12) * k; v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(g, s + atk); v.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(v); v.connect(bus); o.start(s); o.stop(s + d + .05); return o; };
-  const hiss = (t, d, g, f, type = 'highpass', f2, q = .7, atk = .004) => { if (!ok(t)) return; const n = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(), s = at(t); n.buffer = nb; n.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, s); if (f2) b.frequency.exponentialRampToValueAtTime(f2, s + d); v.gain.setValueAtTime(.0001, s); v.gain.linearRampToValueAtTime(g, s + atk); v.gain.exponentialRampToValueAtTime(.0001, s + d); n.connect(b); b.connect(v); v.connect(bus); n.start(s, r() * .5); n.stop(s + d + .05); };
+  const tone = (t, m, d, g, type = 'sine', k = 1, atk = .004, to, gl) => { const f0 = 440 * 2 ** ((m - 69) / 12) * k; if (!ok(t) || f0 > 18000) return; Q.push([t, () => {
+    const o = ac.createOscillator(), v = ac.createGain(), s = at(t); o.type = type; o.frequency.setValueAtTime(f0, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + gl);
+    v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(g, s + atk); v.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(v); v.connect(bus); o.start(s); o.stop(s + d + .05); }]); };
+  const hiss = (t, d, g, f, type = 'highpass', f2, q = .7, atk = .004) => { if (!ok(t)) return; Q.push([t, () => { const n = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(), s = at(t); n.buffer = nb; n.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, s); if (f2) b.frequency.exponentialRampToValueAtTime(f2, s + d); v.gain.setValueAtTime(.0001, s); v.gain.linearRampToValueAtTime(g, s + atk); v.gain.exponentialRampToValueAtTime(.0001, s + d); n.connect(b); b.connect(v); v.connect(bus); n.start(s, r() * .5); n.stop(s + d + .05); }]); };
   const mbox = (t, m, g = .2) => { tone(t, m + 12, 1.5, g); tone(t, m + 12, .5, g * .3, 'sine', 3.01); tone(t, m + 12, .16, g * .16, 'sine', 5.4); tone(t, m, .9, g * .35, 'triangle'); };
   const beat = BAR / 4;
   /* regalo */ for (let i = 0; i < 6; i++) hiss(OPEN + .15 + i * .14, .07, .12, 900, 'bandpass', 500, 2); for (let i = 0; i < 16; i++) mbox(OPEN + 1.05 + i * .075, 67 + [0, 2, 4, 7, 9][i % 5] + 12 * Math.floor(i / 5) - 12, .07);
@@ -543,12 +612,12 @@ function score(ac, out, t0, from) {
     const c = CH[chords[b]], t = (b0 + b) * BAR; for (const q of [0, 2]) tone(t + q * beat, c[0] - (q ? 5 : 0) + (q && c[0] < 45 ? 12 : 0), .65, .2, 'triangle'); for (const q of [1, 3]) for (const n of c.slice(1)) tone(t + q * beat, n, .32, .05, 'triangle'); if (b0 >= 18) for (const n of c.slice(1)) tone(t, n - 0, BAR * 1.05, .028, 'sawtooth', 1, .3);
   });
   for (let b = 0; b < 41.75 * 4; b += .5) { const a = b % 1 ? .022 : .05; hiss(b * beat, .09, a, 7200); tone(b * beat, 113, .08, a * .16, 'square'); }
-  for (let b = 18 * 4; b < 41 * 4; b++) if (b % 2 === 0) { const o = tone(b * beat, 36, .22, .3); o?.frequency.exponentialRampToValueAtTime(42, at(b * beat) + .15); } else hiss(b * beat, .12, .055, 1800, 'bandpass');
+  for (let b = 18 * 4; b < 41 * 4; b++) if (b % 2 === 0) tone(b * beat, 36, .22, .3, 'sine', 1, .004, 42, .15); else hiss(b * beat, .12, .055, 1800, 'bandpass');
   /* campanas de iglesia: parciales inarmónicos de una campana real */
   const bell = (t, m, g = .1, d = 3.6) => [[.5, .6, 1], [1, .8, .8], [1.2, .5, .6], [1.5, .3, .5], [2, 1, .5], [2.67, .35, .3], [4.1, .2, .16]].forEach(([k, a, l]) => tone(t, m, d * l, g * a, 'sine', k, .003));
   bell(0, 67, .13); bell(T_VIL, 67, .12); bell(T_TREE, 62, .1);
-  for (let i = 0; i < 4; i++) bell(T_VIL + (4 + i) * BAR, [71, 69, 67, 62][i], .055);
-  for (let b = 32; b < 42; b++) { bell(b * BAR, [67, 74, 71, 69][b % 4], .085); bell((b + .5) * BAR, [62, 71, 67, 74][b % 4], .05); } bell(T_END, 55, .16, 6); bell(T_END, 67, .12, 6);
+  for (let i = 0; i < 4; i++) bell(T_VIL + (4 + i) * BAR, ROOT[chordAt(22 + i)], .055);
+  for (let b = 32; b < 42; b++) { bell(b * BAR, ROOT[chordAt(b)], .085); bell((b + .5) * BAR, [62, 71, 67, 74][b % 4], .05); } bell(T_END, 55, .16, 6); bell(T_END, 67, .12, 6);
   /* cascabeles del trineo, al galope */
   const jingle = (t, g) => { hiss(t, .16, g, 6400, 'bandpass', 7600, 3); for (const m of [104.3, 107.1, 110.6]) tone(t + .004, m, .14, g * .16, 'triangle'); };
   for (let b = 36; b < 72; b += .5) jingle(b * beat, (b % 1 ? .05 : .11) * ss(36, 40, b)); for (let b = 128; b < 168; b++) jingle(b * beat, .08);
@@ -558,42 +627,46 @@ function score(ac, out, t0, from) {
   /* viento de altura */ hiss(T_SKY, T_VIL - T_SKY, .035, 380, 'bandpass', 620, .6, 3);
   /* tren */ for (let i = 0; i < T_SKY / (beat / 2) - 4; i++) hiss(.9 + i * beat / 2, .13, (i % 4 ? .04 : .085) * ss(0, 6, i), 420, 'bandpass', 260, .8); for (const [t, d] of [[1.35, .3], [1.8, .95], [11.4, .3], [11.85, 1.1]]) for (const m of [74, 77, 81, 82]) tone(t, m, d, .038, 'triangle', 1, .05);
   /* transiciones */ for (const t of [T_SKY, T_VIL, T_TREE]) hiss(t - .75, 1.5, .13, 300, 'bandpass', 4200, .8, .7);
-  /* árbol */ for (let i = 0; i < 8; i++) tone(T_TREE + .5 + i * .42, 55 + [0, 4, 7, 12, 16, 19, 24, 28][i], .3, .12, 'sine', 1).frequency?.exponentialRampToValueAtTime?.(440 * 2 ** ((67 + [0, 4, 7, 12, 16, 19, 24, 28][i] - 69) / 12), at(T_TREE + .5 + i * .42) + .1);
+  /* árbol */ for (let i = 0; i < 8; i++) tone(T_TREE + .5 + i * .42, 55 + [0, 4, 7, 12, 16, 19, 24, 28][i], .3, .12, 'sine', 1, .004, 440 * 2 ** ((67 + [0, 4, 7, 12, 16, 19, 24, 28][i] - 69) / 12), .1);
   for (let i = 0; i < 22; i++) mbox(T_STAR - 2 + i * .09, 67 + [0, 2, 4, 7, 9][i % 5] + 12 * Math.floor(i / 8), .035);
-  hiss(T_STAR, 2.4, .13, 5200); for (const n of [67, 71, 74, 79, 83]) tone(T_STAR, n, 2.8, .06);
+  hiss(T_STAR, 2.4, .13, 5200); for (const n of [66, 69, 74, 78, 81]) tone(T_STAR, n, 2.8, .06);
   for (let n = 0; n < 34; n++) { const t = T_STAR + .1 + n * .52; if (t < T_END + 1) { hiss(t, .7, .1 * (.5 + h1(n)), 260, 'lowpass', 60); hiss(t + .25, .5, .014, 5000); } }
   for (const n of [55, 67, 71, 74, 79]) tone(T_END, n, 3.5, .1); mbox(T_END, 79, .16);
+  Q.sort((a, b) => a[0] - b[0]); let q = 0; return upTo => { while (q < Q.length && Q[q][0] < upTo) Q[q++][1](); };
 }
 const chain = ac => { const g = ac.createGain(), c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; g.gain.value = .9; g.connect(c); c.connect(ac.destination); return g; };
 
 /* ───────── interfaz y reloj ───────── */
-let T = OPEN, playing = false, ac, master, ac0 = 0, acFrom = 0, muted = false, last = 0, idle = 0, dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, slot = 0, manual = false;
+let pump, T = OPEN, playing = false, ac, master, ac0 = 0, acFrom = 0, muted = false, last = 0, idle = 0, dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, slot = 0, manual = false;
 function size(w = innerWidth, h = innerHeight, r = dpr) {
-  W = w; H = h; const a = w / h; wide = a > 1.05; portrait = clamp((1.15 - a) / .6, 0, 1); renderer.setPixelRatio(r); renderer.setSize(w, h, false); composer.setPixelRatio(r); composer.setSize(w, h); bloom.setSize(w * r / 2, h * r / 2); camera.aspect = a; camera.fov = lerp(38, 60, portrait); camera.updateProjectionMatrix(); fx.uniforms.asp.value = a;
+  W = w; H = h; PR = r; const a = w / h; wide = a > 1.05; portrait = clamp((1.15 - a) / .6, 0, 1); renderer.setPixelRatio(r); renderer.setSize(w, h, false); composer.setPixelRatio(r); composer.setSize(w, h); bloom.setSize(w * r / 2, h * r / 2); camera.aspect = a; camera.fov = lerp(38, 60, portrait); camera.updateProjectionMatrix(); fx.uniforms.asp.value = a;
 }
 addEventListener('resize', () => manual || size());
 function play(from) {
-  try { ac?.close(); ac = new (window.AudioContext || webkitAudioContext)(); ac.resume(); master = chain(ac); master.gain.value = muted ? 0 : .9; ac0 = ac.currentTime + .12; acFrom = from; score(ac, master, ac0, from); } catch (e) { ac = null; }
-  T = from; playing = true; $('intro').classList.add('off'); $('bar').classList.add('on'); $('again').hidden = true; for (let j = 18; j < NF; j++) setFw(j, 0, 0, 0, 1e6, 1, 0);
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  try { ac?.close(); ac = new (window.AudioContext || webkitAudioContext)(); ac.resume(); master = chain(ac); master.gain.value = muted ? 0 : .9; ac0 = ac.currentTime + .12; acFrom = from; pump = score(ac, master, ac0, from); pump(from + 2); } catch (e) { ac = null; }
+  T = from; playing = true; $('intro').classList.add('off'); $('bar').classList.add('on'); $('again').hidden = true; $('credit').classList.remove('on'); for (let j = 18; j < NF; j++) setFw(j, 0, 0, 0, 1e6, 1, 0);
 }
 $('open').onclick = () => play(OPEN); $('again').onclick = () => play(OPEN); $('skip').onclick = () => play(T_STAR - 1);
 $('mute').onclick = () => { muted = !muted; if (master) master.gain.value = muted ? 0 : .9; $('mute').textContent = muted ? 'Activar sonido' : 'Silenciar'; $('mute').setAttribute('aria-pressed', muted); };
 $('c').addEventListener('pointerdown', e => {
-  if (!playing) return $('open').disabled || play(OPEN);
+  if (!playing) return;
   if (T < T_STAR) return; v1.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2, .5).unproject(camera).sub(camera.position).normalize().multiplyScalar(48).add(camera.position); const j = 18 + slot++ % 8; setFw(j, v1.x, v1.y, v1.z, T, 6.5, slot); 
 });
+$('c').addEventListener('click', () => { if (!playing && !$('open').disabled) play(OPEN); });
+addEventListener('click', () => { if (ac && ac.state !== 'running') ac.resume(); });
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 function loop(now) {
   if (manual) return; requestAnimationFrame(loop); const raw = (now - last) / 1000 || 0, dt = Math.min(raw, .1); last = now; idle += dt;
-  if (playing) { T += dt; if (ac?.state === 'running') { const a = ac.currentTime - ac0 + acFrom; if (Math.abs(a - T) > .12) T = a; } if (T > T_END - 2) $('again').hidden = false; }
-  if (raw < .3) { slow = slow * .96 + raw * .04; if (slow > .03 && dpr > .75) { dpr *= .82; slow = .016; size(); } }
+  if (playing) { T += dt; if (ac?.state === 'running') { const a = ac.currentTime - ac0 + acFrom; pump(a + 2); if (Math.abs(a - T) > .12) T = a; } if (T > T_END - 2) $('again').hidden = false; if (T > T_FAM + 3) $('credit').classList.add('on'); }
+  if (raw < .3) { slow = slow * .96 + raw * .04; if (slow > .038 && dpr > .75) { dpr *= .82; slow = .016; size(); } }
   frame(Math.max(T, OPEN), idle);
 }
 size(); enter(0);
 /* prepara todos los mundos para que no haya tirones en las transiciones */
-if (!location.hash.includes('capture')) { for (const t of [1, T_SKY + 2, T_VIL + 2, T_STAR + 3, OPEN]) frame(t, 0); requestAnimationFrame(loop); } else manual = true;
-$('open').disabled = false; $('open').textContent = 'Abrir el regalo'; if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('skip').hidden = false;
-window.card = { frame, size, score, chain, OPEN, T_END, seek: t => { T = t; playing = true; }, manual: () => { manual = true; } };
+if (!location.hash.includes('capture')) { for (const t of [1, T_SKY + 2, T_VIL + 2, T_STAR + 3, OPEN]) { frame(t, 0); await step(); } requestAnimationFrame(loop); } else manual = true;
+tick(); setTimeout(() => $('load').classList.add('off'), 350); $('open').disabled = false; $('open').textContent = 'Abrir el regalo'; if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('skip').hidden = false;
+window.card = { frame, size, score: (...a) => score(...a)(Infinity), chain, OPEN, T_END, seek: t => { T = t; playing = true; }, manual: () => { manual = true; } };
 }
 </script>
 </body>
