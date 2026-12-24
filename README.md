@@ -12,6 +12,15 @@ Abre `index.html` en el navegador (necesita internet para cargar Three.js y las 
 
 Es un sitio estático, sin compilación: publica la carpeta tal cual en GitHub Pages, Vercel o Netlify. En GitHub Pages: Settings, Pages, rama `main`, carpeta `/ (root)`.
 
+## Videos listos para compartir
+
+- `video/tarjeta-vertical.mp4`: 1080×1920, para WhatsApp y estados.
+- `video/tarjeta-horizontal.mp4`: 1920×1080, para televisor o computador.
+
+## Cambiar los mensajes
+
+Las bendiciones están en la lista `BLESS` de `index.html`; el saludo final, en `greet`.
+
 ## Exportar a video
 
     npm i --no-save playwright-core
