@@ -402,7 +402,7 @@ const greet = [true, false].map(wide => {
   const pts = [], r = rng(5); for (let i = 0; i < 400000 && pts.length < 4200; i++) { const x = r() * W | 0, y = r() * H | 0; if (data[(y * W + x) * 4] > 128) pts.push([x / W - .5, (.5 - y / H) * H / W, y > split ? 1 : 0]); }
   const U = { map: { value: tex }, t: { value: 0 }, A: { value: T_STAR + 1.3 }, B: { value: T_FAM + .5 }, sp: { value: 1 - split / H } };
   const plane = new Mesh(new THREE.PlaneGeometry(1, H / W), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: U, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec2 u;uniform sampler2D map;uniform float t,A,B,sp;void main(){vec4 m=texture2D(map,u);float s=t-(u.y>sp?A:B);float r=smoothstep(0.,.35,s*.9-u.x);float sh=exp(-pow((fract(t*.16)*3.-u.x-u.y*.3)*9.,2.));vec3 c=mix(vec3(1.,.74,.3),vec3(1.,.95,.8),m.r*m.r*smoothstep(.75,1.,m.g))*(1.35+sh*1.3);gl_FragColor=vec4(mix(vec3(.035,.008,.07),c,smoothstep(.35,.65,m.r)),max(m.r,smoothstep(0.,.5,m.g)*.88)*r);}' })); plane.renderOrder = 20;
+    fragmentShader: 'varying vec2 u;uniform sampler2D map;uniform float t,A,B,sp;void main(){vec4 m=texture2D(map,u);float s=t-(u.y>sp?A:B);float r=smoothstep(0.,.35,s*.9-u.x);float sh=exp(-pow((fract(t*.16)*3.-u.x-u.y*.3)*9.,2.));vec3 c=mix(vec3(1.,.74,.3),vec3(1.,.95,.8),m.r*m.r*smoothstep(.75,1.,m.g))*(1.16+sh*1.2);gl_FragColor=vec4(mix(vec3(.035,.008,.07),c,smoothstep(.35,.65,m.r)),max(m.r,smoothstep(0.,.5,m.g)*.88)*r);}' })); plane.renderOrder = 20;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.flatMap(p => [p[0], p[1], 0])), 3)); g.setAttribute('q', new THREE.BufferAttribute(new Float32Array(pts.flatMap(p => [p[2], r(), r(), r()])), 4));
   const pu = { t: U.t, A: { value: T_STAR + .25 }, B: { value: T_FAM - .5 }, px: { value: 1 }, st: { value: new V3() } };
   const dots = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: pu,
@@ -544,6 +544,18 @@ function score(ac, out, t0, from) {
   });
   for (let b = 0; b < 41.75 * 4; b += .5) { const a = b % 1 ? .022 : .05; hiss(b * beat, .09, a, 7200); tone(b * beat, 113, .08, a * .16, 'square'); }
   for (let b = 18 * 4; b < 41 * 4; b++) if (b % 2 === 0) { const o = tone(b * beat, 36, .22, .3); o?.frequency.exponentialRampToValueAtTime(42, at(b * beat) + .15); } else hiss(b * beat, .12, .055, 1800, 'bandpass');
+  /* campanas de iglesia: parciales inarmónicos de una campana real */
+  const bell = (t, m, g = .1, d = 3.6) => [[.5, .6, 1], [1, .8, .8], [1.2, .5, .6], [1.5, .3, .5], [2, 1, .5], [2.67, .35, .3], [4.1, .2, .16]].forEach(([k, a, l]) => tone(t, m, d * l, g * a, 'sine', k, .003));
+  bell(0, 67, .13); bell(T_VIL, 67, .12); bell(T_TREE, 62, .1);
+  for (let i = 0; i < 4; i++) bell(T_VIL + (4 + i) * BAR, [71, 69, 67, 62][i], .055);
+  for (let b = 32; b < 42; b++) { bell(b * BAR, [67, 74, 71, 69][b % 4], .085); bell((b + .5) * BAR, [62, 71, 67, 74][b % 4], .05); } bell(T_END, 55, .16, 6); bell(T_END, 67, .12, 6);
+  /* cascabeles del trineo, al galope */
+  const jingle = (t, g) => { hiss(t, .16, g, 6400, 'bandpass', 7600, 3); for (const m of [104.3, 107.1, 110.6]) tone(t + .004, m, .14, g * .16, 'triangle'); };
+  for (let b = 36; b < 72; b += .5) jingle(b * beat, (b % 1 ? .05 : .11) * ss(36, 40, b)); for (let b = 128; b < 168; b++) jingle(b * beat, .08);
+  for (let b = 40; b < 70; b++) for (const [o, g] of [[0, .05], [.25, .03], [.5, .045]]) hiss((b + o) * beat, .05, g, 700, 'bandpass', 380, 3);
+  /* coro suave «ah»: tres voces desafinadas por nota */
+  for (const [b0, , chords] of song) if (b0 >= 18) [...chords].forEach((c, i) => CH[c].slice(1).forEach(n => { for (const z of [-.09, 0, .1]) { const t = (b0 + i) * BAR, g = b0 > 30 || i > 7 ? .017 : .009; tone(t, n + 12 + z, BAR * 1.35, g, 'triangle', 1, .38); } }));
+  /* viento de altura */ hiss(T_SKY, T_VIL - T_SKY, .035, 380, 'bandpass', 620, .6, 3);
   /* tren */ for (let i = 0; i < T_SKY / (beat / 2) - 4; i++) hiss(.9 + i * beat / 2, .13, (i % 4 ? .04 : .085) * ss(0, 6, i), 420, 'bandpass', 260, .8); for (const [t, d] of [[1.35, .3], [1.8, .95], [11.4, .3], [11.85, 1.1]]) for (const m of [74, 77, 81, 82]) tone(t, m, d, .038, 'triangle', 1, .05);
   /* transiciones */ for (const t of [T_SKY, T_VIL, T_TREE]) hiss(t - .75, 1.5, .13, 300, 'bandpass', 4200, .8, .7);
   /* árbol */ for (let i = 0; i < 8; i++) tone(T_TREE + .5 + i * .42, 55 + [0, 4, 7, 12, 16, 19, 24, 28][i], .3, .12, 'sine', 1).frequency?.exponentialRampToValueAtTime?.(440 * 2 ** ((67 + [0, 4, 7, 12, 16, 19, 24, 28][i] - 69) / 12), at(T_TREE + .5 + i * .42) + .1);
